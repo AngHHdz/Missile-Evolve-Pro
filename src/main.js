@@ -56,7 +56,26 @@ bx(9,.8,9,K,0,.4,0);const t=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.5,1.
 for(const x of[-1,1]){const l=bx(.8,.5,6,K,x*1.4,3,-.4);l.rotation.x=.65;const m=mkI();m.scale.setScalar(1.1);m.position.set(x*1.4,3.5,-.4);m.rotation.x=.65;m.userData.fl.visible=false;g.add(m)}
 bx(.5,6,.5,Q,3.4,3.5,3);const c=new THREE.Mesh(new THREE.CylinderGeometry(1.6,.2,.4,12),Q);c.position.set(3.4,6.6,3);c.rotation.x=.9;g.add(c);
 const bc=new THREE.Mesh(new THREE.SphereGeometry(.5,8,8),new THREE.MeshBasicMaterial({color:0xff2a2a}));bc.position.set(3.4,7.2,3);g.add(bc);g.userData.bc=bc;return g}
-function veh(k){const g=new THREE.Group(),G=mat(0x55703f),Y=mat(0x34492b),Q=mat(0xc9d1db),K=mat(0x222428),S=mat(0x7f8a99);
+// Modelos 3D de buques: se cargan una sola vez y se alternan al generar barcos.
+let shipModels=[],shipIndex=0;
+const shipLoader=new THREE.GLTFLoader();
+const shipFiles=['./buques/buque1.glb','./buques/buque2.glb'];
+Promise.all(shipFiles.map(url=>new Promise(resolve=>{
+  shipLoader.load(url,gltf=>{
+    const model=gltf.scene;
+    const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
+    const max=Math.max(size.x,size.y,size.z)||1;
+    model.scale.multiplyScalar(20/max);
+    const fitted=new THREE.Box3().setFromObject(model),center=fitted.getCenter(new THREE.Vector3());
+    model.position.x-=center.x;model.position.y-=fitted.min.y;model.position.z-=center.z;
+    resolve(model);
+  },undefined,err=>{console.error('No se pudo cargar '+url,err);resolve(null)});
+}))).then(models=>{shipModels=models.filter(Boolean);console.info('Buques 3D cargados:',shipModels.length)});
+function nextShip(){
+  const source=shipModels[shipIndex++%shipModels.length];
+  return source.clone(true);
+}
+function veh(k){const g=new THREE.Group();if(k==='ship'&&shipModels.length)return nextShip(),G=mat(0x55703f),Y=mat(0x34492b),Q=mat(0xc9d1db),K=mat(0x222428),S=mat(0x7f8a99);
 const bx=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o)};
 const cy=(r,l,m,x,y,z,rx,rz)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,12),m);o.position.set(x,y,z);o.rotation.set(rx||0,0,rz||0);g.add(o)};
 if(k=='tank'){bx(1.2,1.4,8.4,K,-2.2,.8,0);bx(1.2,1.4,8.4,K,2.2,.8,0);bx(3.6,1.2,7.6,G,0,1.4,0);bx(3,1,3.6,Y,0,2.5,.4);cy(.22,5,K,0,2.6,-3.2,Math.PI/2)}
