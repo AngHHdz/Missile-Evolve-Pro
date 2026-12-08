@@ -1,0 +1,17 @@
+:root{--bg:#070b16;--p:#101a33;--c:#27e6ff;--o:#ffb21f;--t:#e8f1ff;--m:#7f93b8;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#ui{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:92dvh;overflow:auto;background:#1b2a5ce6;border:2px solid #fff;border-radius:14px;padding:14px;box-shadow:0 0 30px #27e6ff22}
+h1{margin:0 0 6px;font-size:28px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 3px 0 #1b2a5c,2px 2px 0 #1b2a5c,-2px 2px 0 #1b2a5c,0 0 12px #ffb21f99}
+.cr{color:var(--o);font-weight:700;margin-bottom:8px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1}
+button{background:#2c3f7f;color:#fff;font-weight:700;border:2px solid #0f1b45;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+button.on{background:var(--o);color:#1b2a5c}button:disabled{opacity:.35;cursor:default}
+.card{display:flex;align-items:center;gap:10px;background:#0a1226;border-radius:10px;padding:8px 10px;margin:6px 0}
+.card b{min-width:92px}.card small{flex:1;color:var(--m)}.card i{color:var(--c);font-style:normal}
+.res{background:#0a1226;border-left:3px solid var(--o);padding:8px 10px;margin:8px 0;border-radius:6px}
+#hud{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);padding:10px;display:none;pointer-events:none}
+.bar{height:10px;background:#0a1226;border:1px solid #27e6ff66;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--o),#ffd23f)}
+#inf{margin-top:6px;font-weight:700;text-shadow:0 0 6px #000}
+#bst{position:fixed;right:18px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:76px;height:76px;border-radius:50%;font-size:30px;pointer-events:auto;background:#ff8a1f55;touch-action:none}
+#lv{display:block;width:max-content;margin:0 auto 6px;background:#1b2a5c;border:2px solid #fff;color:#fff;font-weight:900;padding:4px 16px;border-radius:20px;letter-spacing:1px}
