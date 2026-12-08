@@ -60,7 +60,7 @@ const bc=new THREE.Mesh(new THREE.SphereGeometry(.5,8,8),new THREE.MeshBasicMate
 let shipModels=[],shipIndex=0;
 const shipLoader=new THREE.GLTFLoader();
 const shipFiles=['./buques/buque1.glb','./buques/buque2.glb'];
-Promise.all(shipFiles.map(url=>new Promise(resolve=>{
+const shipModelsPromise=Promise.all(shipFiles.map(url=>new Promise(resolve=>{
   shipLoader.load(url,gltf=>{
     const model=gltf.scene;
     const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
@@ -70,7 +70,7 @@ Promise.all(shipFiles.map(url=>new Promise(resolve=>{
     model.position.x-=center.x;model.position.y-=fitted.min.y;model.position.z-=center.z;
     resolve(model);
   },undefined,err=>{console.error('No se pudo cargar '+url,err);resolve(null)});
-}))).then(models=>{shipModels=models.filter(Boolean);console.info('Buques 3D cargados:',shipModels.length)});
+}))).then(models=>{shipModels=models.filter(Boolean);console.info('Buques 3D cargados:',shipModels.length);return shipModels});
 function nextShip(){
   const source=shipModels[shipIndex++%shipModels.length];
   return source.clone(true);
@@ -113,7 +113,7 @@ const tx=RR(-15,15),h=hf(tx,-M.d),sea=h<.5;TN=sea?'Buque':['Tanque','Camión','R
 TG=veh(sea?'ship':ks[mi%4]);TG.scale.setScalar(1.6);const rg=new THREE.Mesh(new THREE.TorusGeometry(6,.25,8,32),new THREE.MeshBasicMaterial({color:0x29e0d0}));rg.position.y=3;TG.add(rg);
 TG.position.set(tx,sea?.2:h,-M.d);W.add(TG);
 for(let z=-150;z>-(M.d-100);z-=90/M.df){const x=(Math.random()<.5?-1:1)*RR(18,70),y=hf(x,z);if(y<1)continue;const o=sam();o.position.set(x,y,z);o.rotation.y=RR(0,6);W.add(o);DF.push({o,cd:RR(0,3)})}}
-function launch(mi){const m=MS[mi];if(ENV[m.e].s&&!MODELS[D.sel].sub)return;build(mi);setMs();E=ENV[m.e];const s=st(D.sel);
+async function launch(mi){await shipModelsPromise;const m=MS[mi];if(ENV[m.e].s&&!MODELS[D.sel].sub)return;build(mi);setMs();E=ENV[m.e];const s=st(D.sel);
 const y=16;ms.position.set(0,y,0);ms.rotation.set(0,0,0);
 P={mi,s,fu:s.fu,vx:0,vy:0,it:0,uw:0,sm:0};$('#lv').textContent='LEVEL '+(mi+1);S='fly';$('#hud').style.display='block';ui()}
 function end(win,t,msg){if(S!='fly')return;S='end';const pr=cl(-ms.position.z/M.d,0,1);let r=win?Math.round(M.rw+P.fu/P.s.fu*50):Math.round(pr*M.rw*.3);
