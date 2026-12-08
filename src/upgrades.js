@@ -1,0 +1,1 @@
+export function getFlightStats(save){return{speed:17+(save.upgrades.engine-1)*2.2,armor:1+(save.upgrades.armor-1)*.22,reactor:1+(save.upgrades.reactor-1)*.18}}
