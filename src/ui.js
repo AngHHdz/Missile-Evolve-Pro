@@ -1,7 +1,0 @@
-export class UI{
- constructor(save,handlers){this.save=save;this.el=id=>document.getElementById(id);this.el("launch-btn").onclick=handlers.launch;this.el("again-btn").onclick=handlers.launch;this.el("upgrades-open").onclick=()=>this.showHangar();this.el("result-hangar").onclick=()=>this.showHangar();this.el("hangar-close").onclick=()=>{this.hide("upgrade-screen");this.show("menu")};document.querySelectorAll("[data-upgrade]").forEach(b=>b.onclick=()=>handlers.buy(b.dataset.upgrade));this.refresh()}
- show(id){this.el(id).classList.remove("hidden")}hide(id){this.el(id).classList.add("hidden")}
- showHangar(){this.hide("menu");this.hide("game-over");this.show("upgrade-screen");this.refresh()}
- refresh(){this.el("coins").textContent=this.save.coins;this.el("hangar-coins").textContent=this.save.coins;for(const k of ["engine","armor","reactor"]){this.el(k+"-level").textContent="Nvl. "+this.save.upgrades[k];this.el(k+"-buy").textContent="¢ "+Math.floor(35*Math.pow(this.save.upgrades[k],1.65))}}
- flight(distance,level,power,name){this.el("distance").textContent=Math.floor(distance)+" m";this.el("evo-level").textContent=level;this.el("power").textContent=power;this.el("missile-name").textContent=name}
- end(distance,reward,name){this.el("final-distance").textContent=Math.floor(distance)+" m";this.el("earned").textContent="+"+reward;this.el("final-missile").textContent="Misil: "+name;this.show("game-over")}}
