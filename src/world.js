@@ -1,11 +1,134 @@
 import * as THREE from "three";
-export class World{
- constructor(scene){this.scene=scene;this.gates=[];this.coins=[];
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,500),new THREE.MeshStandardMaterial({color:0x122b3b,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-2,-190);scene.add(ground);
- const grid=new THREE.GridHelper(100,50,0x23627b,0x18394d);grid.position.set(0,-1.95,-80);scene.add(grid);
- const mat=new THREE.MeshStandardMaterial({color:0x18344a,roughness:.9});
- for(let i=0;i<18;i++)for(const side of [-1,1]){const h=4+Math.random()*12,w=3+Math.random()*5,m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),mat);m.position.set(side*(18+Math.random()*20),h/2-2,-i*25-20);scene.add(m)}
- for(let i=0;i<10;i++){const gate=new THREE.Group();gate.position.set((Math.random()-.5)*10,1,-35-i*30);const color=i%2?0x35d9f5:0x9b78ff;gate.add(new THREE.Mesh(new THREE.TorusGeometry(2.2,.13,8,32),new THREE.MeshBasicMaterial({color})));const tag=new THREE.Mesh(new THREE.BoxGeometry(1.1,.55,.08),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.55}));tag.position.y=2.9;gate.add(tag);scene.add(gate);this.gates.push({mesh:gate,used:false,level:i%2?1:2})}
- for(let i=0;i<32;i++){const c=new THREE.Mesh(new THREE.TorusGeometry(.42,.13,8,16),new THREE.MeshStandardMaterial({color:0xffce55,emissive:0x8b4d00,metalness:.6}));c.position.set((Math.random()-.5)*11,1+Math.random()*2,-20-i*11);scene.add(c);this.coins.push({mesh:c,used:false})}}
- update(dt,speed){for(const o of [...this.gates,...this.coins])o.mesh.position.z+=speed*dt;this.coins.forEach(c=>c.mesh.rotation.z+=dt*2)}
- resetObjects(){this.gates.forEach(g=>{g.mesh.position.z=-Math.random()*80-60;g.used=false});this.coins.forEach(c=>{c.mesh.position.z=-Math.random()*100-40;c.used=false;c.mesh.visible=true})}}
+
+const rand=(min,max)=>min+Math.random()*(max-min);
+
+export class World {
+  constructor(scene) {
+    this.scene=scene;
+    this.gates=[];
+    this.coins=[];
+    this.obstacles=[];
+    this.city=[];
+
+    this.floorSegments=[];
+    const floorMat=new THREE.MeshStandardMaterial({color:0x172f40,roughness:1});
+    for(let i=0;i<3;i++){
+      const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,220),floorMat);
+      floor.rotation.x=-Math.PI/2;
+      floor.position.set(0,-2,-100-i*220);
+      scene.add(floor);
+      this.floorSegments.push(floor);
+    }
+
+    const grid=new THREE.GridHelper(100,70,0x23627b,0x18394d);
+    grid.position.set(0,-1.94,-100);
+    this.grid=grid;
+    scene.add(grid);
+
+    const buildingMats=[
+      new THREE.MeshStandardMaterial({color:0x1b3449,roughness:.95}),
+      new THREE.MeshStandardMaterial({color:0x203d52,roughness:.95}),
+      new THREE.MeshStandardMaterial({color:0x142b40,roughness:.95})
+    ];
+    for(let i=0;i<28;i++){
+      const side=i%2===0?-1:1;
+      const w=rand(3,8),h=rand(7,24),d=rand(4,10);
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),buildingMats[i%buildingMats.length]);
+      mesh.position.set(side*rand(15,30),h/2-2,-i*19-30);
+      scene.add(mesh);
+      this.city.push(mesh);
+    }
+
+    for(let i=0;i<8;i++) this.gates.push(this.makeGate(-45-i*38,i));
+    for(let i=0;i<18;i++) this.coins.push(this.makeCoin(-24-i*17));
+    for(let i=0;i<12;i++) this.obstacles.push(this.makeObstacle(-65-i*43));
+  }
+
+  makeGate(z,index){
+    const group=new THREE.Group();
+    const color=index%2?0x35d9f5:0x9b78ff;
+    const ring=new THREE.Mesh(
+      new THREE.TorusGeometry(2.35,.16,10,40),
+      new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.55,metalness:.3,roughness:.25})
+    );
+    group.add(ring);
+    const bar=new THREE.Mesh(new THREE.BoxGeometry(1.3,.48,.12),new THREE.MeshBasicMaterial({color}));
+    bar.position.y=3.05;
+    group.add(bar);
+    group.position.set(rand(-5,5),rand(.3,2.5),z);
+    this.scene.add(group);
+    return {mesh:group,used:false,level:index%2?1:2};
+  }
+
+  makeCoin(z){
+    const mesh=new THREE.Mesh(
+      new THREE.TorusGeometry(.48,.15,10,20),
+      new THREE.MeshStandardMaterial({color:0xffcf58,emissive:0x875000,emissiveIntensity:.6,metalness:.7,roughness:.25})
+    );
+    mesh.position.set(rand(-6,6),rand(.2,4),z);
+    this.scene.add(mesh);
+    return {mesh,used:false};
+  }
+
+  makeObstacle(z){
+    const w=rand(1.4,2.8),h=rand(1.8,4.2),d=rand(1.4,2.8);
+    const mesh=new THREE.Mesh(
+      new THREE.BoxGeometry(w,h,d),
+      new THREE.MeshStandardMaterial({color:0x7c4051,emissive:0x35121c,roughness:.65})
+    );
+    mesh.position.set(rand(-6,6),rand(-.1,2.5),z);
+    this.scene.add(mesh);
+    return {mesh,w,h,d,hit:false};
+  }
+
+  update(dt,speed){
+    const move=speed*dt;
+    for(const floor of this.floorSegments){
+      floor.position.z+=move;
+      if(floor.position.z>230) floor.position.z-=660;
+    }
+    this.grid.position.z+=move;
+    if(this.grid.position.z>120) this.grid.position.z-=220;
+
+    for(const building of this.city){
+      building.position.z+=move;
+      if(building.position.z>24){
+        const side=building.position.x<0?-1:1;
+        building.position.z=-rand(260,560);
+        building.position.x=side*rand(15,32);
+      }
+    }
+    for(const gate of this.gates){
+      gate.mesh.position.z+=move;
+      gate.mesh.rotation.z+=dt*.22;
+      if(gate.mesh.position.z>18){
+        gate.mesh.position.set(rand(-5,5),rand(.3,2.5),-rand(270,430));
+        gate.used=false;
+        gate.level=Math.random()<.5?1:2;
+      }
+    }
+    for(const coin of this.coins){
+      coin.mesh.position.z+=move;
+      coin.mesh.rotation.y+=dt*3;
+      if(coin.mesh.position.z>15){
+        coin.mesh.position.set(rand(-6,6),rand(.2,4),-rand(240,420));
+        coin.used=false;
+        coin.mesh.visible=true;
+      }
+    }
+    for(const obstacle of this.obstacles){
+      obstacle.mesh.position.z+=move;
+      obstacle.mesh.rotation.y+=dt*.35;
+      if(obstacle.mesh.position.z>18){
+        obstacle.mesh.position.set(rand(-6,6),rand(-.1,2.5),-rand(280,460));
+        obstacle.hit=false;
+      }
+    }
+  }
+
+  resetObjects(){
+    this.gates.forEach((g,i)=>{g.mesh.position.set(rand(-5,5),rand(.3,2.5),-55-i*39);g.used=false;});
+    this.coins.forEach((c,i)=>{c.mesh.position.set(rand(-6,6),rand(.2,4),-30-i*19);c.used=false;c.mesh.visible=true;});
+    this.obstacles.forEach((o,i)=>{o.mesh.position.set(rand(-6,6),rand(-.1,2.5),-75-i*47);o.hit=false;});
+  }
+}
