@@ -75,7 +75,7 @@ function nextShip(){
   const source=shipModels[shipIndex++%shipModels.length];
   return source.clone(true);
 }
-function veh(k){const g=new THREE.Group();if(k==='ship'&&shipModels.length)return nextShip(),G=mat(0x55703f),Y=mat(0x34492b),Q=mat(0xc9d1db),K=mat(0x222428),S=mat(0x7f8a99);
+function veh(k){if(k==='ship'&&shipModels.length)return nextShip();const g=new THREE.Group(),G=mat(0x55703f),Y=mat(0x34492b),Q=mat(0xc9d1db),K=mat(0x222428),S=mat(0x7f8a99);
 const bx=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o)};
 const cy=(r,l,m,x,y,z,rx,rz)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,12),m);o.position.set(x,y,z);o.rotation.set(rx||0,0,rz||0);g.add(o)};
 if(k=='tank'){bx(1.2,1.4,8.4,K,-2.2,.8,0);bx(1.2,1.4,8.4,K,2.2,.8,0);bx(3.6,1.2,7.6,G,0,1.4,0);bx(3,1,3.6,Y,0,2.5,.4);cy(.22,5,K,0,2.6,-3.2,Math.PI/2)}
