@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#08111f">
+  <title>Missile Evolution</title>
+  <link rel="stylesheet" href="./styles/main.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+<div id="game-root">
+  <div id="hud">
+    <div class="hud-top">
+      <div class="brand">MISSILE <span>EVOLUTION</span></div>
+      <div class="hud-stat">DISTANCIA<b id="distance">0 m</b></div>
+      <div class="hud-stat">MONEDAS<b id="coins">0</b></div>
+    </div>
+    <div class="status-row">
+      <div class="status-card">MISIL<b id="missile-name">MK-I</b></div>
+      <div class="status-card">EVOLUCIÓN<b id="evo-level">1</b></div>
+      <div class="status-card">POTENCIA<b id="power">1.0</b></div>
+    </div>
+    <div id="message">WASD / FLECHAS O ARRASTRA PARA DIRIGIR</div>
+  </div>
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <div class="eyebrow">PROTOTIPO 3D · WEB</div>
+      <h1>MISSILE<br><span>EVOLUTION</span></h1>
+      <p>Pilota tu misil, atraviesa anillos de evolución, recoge créditos y mejora tu equipo en el hangar.</p>
+      <div class="feature-row"><span>CONTROL MANUAL</span><span>EVOLUCIÓN</span><span>HANGAR</span></div>
+      <button id="launch-btn">INICIAR VUELO</button>
+      <button id="upgrades-open" class="secondary">HANGAR / MEJORAS</button>
+      <small>PC: WASD o flechas · Móvil: arrastra sobre la pantalla</small>
+    </div>
+  </div>
+  <div id="upgrade-screen" class="overlay hidden">
+    <div class="panel upgrade-panel">
+      <div class="eyebrow">CENTRO DE MEJORAS</div><h2>HANGAR</h2>
+      <div class="wallet">CRÉDITOS: <b id="hangar-coins">0</b></div>
+      <div class="upgrade-item"><div><b>Motor</b><small>Incrementa velocidad inicial</small></div><button data-upgrade="engine" id="engine-buy">MEJORAR</button><strong id="engine-level">Nvl. 1</strong></div>
+      <div class="upgrade-item"><div><b>Blindaje</b><small>Reduce el daño de impactos</small></div><button data-upgrade="armor" id="armor-buy">MEJORAR</button><strong id="armor-level">Nvl. 1</strong></div>
+      <div class="upgrade-item"><div><b>Reactor</b><small>Aumenta el poder de evolución</small></div><button data-upgrade="reactor" id="reactor-buy">MEJORAR</button><strong id="reactor-level">Nvl. 1</strong></div>
+      <button id="hangar-close" class="secondary">VOLVER</button>
+    </div>
+  </div>
+  <div id="game-over" class="overlay hidden">
+    <div class="panel">
+      <div class="eyebrow">VUELO FINALIZADO</div><h2>RESULTADO</h2>
+      <div class="result-grid"><div><small>DISTANCIA</small><b id="final-distance">0 m</b></div><div><small>RECOMPENSA</small><b id="earned">0</b></div></div>
+      <p id="final-missile">Misil: MK-I</p>
+      <button id="again-btn">VOLVER A LANZAR</button>
+      <button id="result-hangar" class="secondary">IR AL HANGAR</button>
+    </div>
+  </div>
+  <div id="touch-hint">ARRASTRA PARA DIRIGIR</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body></html>
